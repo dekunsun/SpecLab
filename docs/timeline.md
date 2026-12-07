@@ -21,3 +21,4 @@ read 06:44 when the v0.2 retrospective finished. Order is correct. From here on 
 - 2026-10-21 23:29 UTC Arm B2 (residual tool) on the public set: 80/120 answered, T3 exact 25 %; 40 silences from the 12-call cap inside a tool turn; USD 49.33. Retired; gate stays on arm B.
 - 2026-10-22 04:54 UTC Arm B held-out run (60 items): T1 100 %, T2 100 %, T3 78.9 %; 59/60 answered; USD 15.91. Gate passed on one run; T3 read as 50-80 % pooled.
 - 2026-10-22 04:2x UTC Author rewrote history to drop the model file and the held-out set (9c88104 -> 1bab04f); pack 74 MB -> 10 MB.
+- 2026-12-07 (PT) Trace audit of the stored public runs (exploratory); harness final-turn fix; t3ext set generated (seed 20261207, 60 T3 items) and baselines run; registration P60-P68 for Sonnet 5.5, Haiku 5.5 and Opus on t3ext, written before any pilot. Budget USD 100 approved by the author.

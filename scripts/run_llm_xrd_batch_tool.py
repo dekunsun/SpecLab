@@ -4,9 +4,14 @@ Each round submits every unfinished item's full conversation; replies that stop 
 their tool results appended and go into the next round. The message sequence per item is
 identical to the synchronous runner, so results are comparable; the price is half.
 
-  --set public|heldout  --run N  --effort high  --poll 60  --max-rounds 13
+  --set public|heldout|t3ext  --model claude-opus-5-5  --run N  --effort high  --poll 60  --max-rounds 14
 State per item lives in results/xrd/<run>/state/<item>.json; rounds in rounds.json. Safe to
 re-invoke: a round whose batch was submitted but not collected is collected, never resubmitted.
+
+Tool-call limit (from 2026-12-07, the arm B2 lesson): an item that reaches --max-tool-calls gets
+its tool results plus one instruction to answer, and one final round with tool_choice "none".
+It is never closed inside a tool turn. Arm B public and held-out never reached the limit, so
+those runs are unaffected.
 """
 import argparse, json, os, sys, time
 from pathlib import Path
@@ -16,7 +21,8 @@ import anthropic
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--set", default="public"); ap.add_argument("--run", type=int, default=1); ap.add_argument("--effort", default="high")
-ap.add_argument("--poll", type=int, default=60); ap.add_argument("--max-rounds", type=int, default=13); ap.add_argument("--max-tool-calls", type=int, default=12)
+ap.add_argument("--poll", type=int, default=60); ap.add_argument("--max-rounds", type=int, default=14)
+ap.add_argument("--model", default=llm.MODEL, choices=sorted(llm.PRICE)); ap.add_argument("--max-tool-calls", type=int, default=12)
 ap.add_argument("--arm", default="B", choices=["B", "B2"], help="B: simulate_pattern only. B2: plus fit_and_residual")
 ap.add_argument("--budget", type=float, default=40.0, help="hard stop in USD at batch price: no round is submitted once the running total exceeds it")
 ap.add_argument("--pilot", type=int, default=0, help="run only the first N items of each tier (cost measurement before a full run); run name gets a _pilotN suffix")
@@ -26,8 +32,9 @@ key = os.environ.get("SPECLAB_ANTHROPIC_KEY") or os.environ.get("ANTHROPIC_API_K
 if not key:
     sys.exit("no key: set SPECLAB_ANTHROPIC_KEY")
 client = anthropic.Anthropic(api_key=key)
-items_path = Path("items/xrd_public.json") if a.set == "public" else Path("data/heldout/xrd_heldout.json")
-ans_path = Path("items/xrd_public_answers.json") if a.set == "public" else Path("data/heldout/xrd_heldout_answers.json")
+SETS = {"public": ("items/xrd_public.json", "items/xrd_public_answers.json"), "t3ext": ("items/xrd_t3ext.json", "items/xrd_t3ext_answers.json"),
+        "heldout": ("data/heldout/xrd_heldout.json", "data/heldout/xrd_heldout_answers.json")}
+items_path, ans_path = (Path(p) for p in SETS[a.set])
 items = json.loads(items_path.read_text()); answers = json.loads(ans_path.read_text())
 if a.pilot:
     keep = []
@@ -35,8 +42,8 @@ if a.pilot:
         keep += [it for it in items if it["tier"] == tier][: a.pilot]
     items = keep; answers = {k: v for k, v in answers.items() if k in {it["id"] for it in items}}
 by_id = {it["id"]: it for it in items}
-run_name = f"{llm.MODEL}_arm{a.arm}_batch_{a.set}_run{a.run}" + (f"_pilot{a.pilot}" if a.pilot else "")
-PIN, POUT = llm.PRICE[llm.MODEL]
+run_name = f"{a.model}_arm{a.arm}_batch_{a.set}_run{a.run}" + (f"_pilot{a.pilot}" if a.pilot else "")
+PIN, POUT = llm.PRICE[a.model]
 def spent_so_far(states):
     return sum(s["usage"]["input"] for s in states.values()) / 1e6 * PIN * 0.5 + sum(s["usage"]["output"] for s in states.values()) / 1e6 * POUT * 0.5
 SYSTEM = prompts.SYSTEM_XRD_TOOL2 if a.arm == "B2" else prompts.SYSTEM_XRD_TOOL
@@ -96,8 +103,9 @@ while True:
             print(f"BUDGET STOP: USD {spent_so_far(states):.2f} spent at batch price exceeds --budget {a.budget}; {len(pending)} items left unfinished", file=sys.stderr)
             (out / "BUDGET_STOP.txt").write_text(f"stopped before round {len(rounds)+1}: spent {spent_so_far(states):.2f} > budget {a.budget}; pending {len(pending)}\n")
             break
-        reqs = [{"custom_id": s["id"], "params": {"model": llm.MODEL, "max_tokens": 16000, "system": SYSTEM, "output_config": {"effort": a.effort},
-                                                 "tools": TOOLS, "messages": s["messages"]}} for s in pending]
+        reqs = [{"custom_id": s["id"], "params": {"model": a.model, "max_tokens": 16000, "system": SYSTEM, "output_config": {"effort": a.effort},
+                                                 "tools": TOOLS, "messages": s["messages"]} | ({"tool_choice": {"type": "none"}} if s.get("final_turn") else {})}
+                for s in pending]
         batch = client.messages.batches.create(requests=reqs)
         rounds.append({"round": len(rounds) + 1, "batch_id": batch.id, "n": len(reqs), "submitted_at": time.time(), "collected": False})
         rounds_path.write_text(json.dumps(rounds, indent=1))
@@ -118,7 +126,7 @@ while True:
         s["usage"]["input"] += m.usage.input_tokens; s["usage"]["output"] += m.usage.output_tokens; s["stop_reason"] = m.stop_reason
         content = [c.model_dump() for c in m.content]
         text = "".join(c.text for c in m.content if c.type == "text")
-        if m.stop_reason == "tool_use":
+        if m.stop_reason == "tool_use" and not s.get("final_turn"):
             s["messages"].append({"role": "assistant", "content": content})
             results = []
             for c in m.content:
@@ -129,9 +137,10 @@ while True:
                     else:
                         tr = simulate(by_id[s["id"]], c.input.get("candidate_id", ""))
                     results.append({"type": "tool_result", "tool_use_id": c.id, "content": json.dumps(tr)})
+            if s["tool_calls"] >= a.max_tool_calls:   # one last turn without tools, never a silent close
+                results.append({"type": "text", "text": "Tool-call limit reached. Give your final answer now: the JSON line, no more tool calls."})
+                s["final_turn"] = True
             s["messages"].append({"role": "user", "content": results})
-            if s["tool_calls"] >= a.max_tool_calls:
-                finish(s, text)
         else:
             s["messages"].append({"role": "assistant", "content": content}); finish(s, text)
         save_state(s)
@@ -140,9 +149,9 @@ while True:
 # summary
 responses = {i: s["parsed"]["present"] for i, s in states.items() if s["parsed"]}
 usage_in = sum(s["usage"]["input"] for s in states.values()); usage_out = sum(s["usage"]["output"] for s in states.values())
-pin, pout = llm.PRICE[llm.MODEL]
+pin, pout = llm.PRICE[a.model]
 import statistics
-summary = {"run": run_name, "effort": a.effort, "items": len(items), "answered": len(responses), "api_errors": sum(1 for s in states.values() if s["error"]),
+summary = {"run": run_name, "model": a.model, "effort": a.effort, "final_turns": sum(1 for s in states.values() if s.get("final_turn")), "items": len(items), "answered": len(responses), "api_errors": sum(1 for s in states.values() if s["error"]),
            "rounds": len(rounds), "tool_calls_median": statistics.median(s["tool_calls"] for s in states.values()), "tool_calls_max": max(s["tool_calls"] for s in states.values()),
            "output_tokens_median": statistics.median(s["usage"]["output"] for s in states.values()), "max_tokens_stops": sum(1 for s in states.values() if s["stop_reason"] == "max_tokens"),
            "usage": {"input": usage_in, "output": usage_out}, "cost_usd_batch_price": round((usage_in / 1e6 * pin + usage_out / 1e6 * pout) * 0.5, 2),
