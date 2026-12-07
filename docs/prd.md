@@ -1,6 +1,6 @@
 # SpecLab PRD
 
-As of 2026-10-21 · Dekun Sun · [中文版](prd.zh.md) · See also: [proposal](speclab-proposal.md) · [registration and deviation log](registration.md) · [v0.3 deliverable](../results/funnel/v0.3_gradeA.md)
+As of 2026-12-07 · Dekun Sun · [中文版](prd.zh.md) · See also: [proposal](speclab-proposal.md) · [registration and deviation log](registration.md) · [v0.3 deliverable](../results/funnel/v0.3_gradeA.md)
 
 ## One page
 
@@ -42,7 +42,7 @@ The product states that proxies are not device metrics: the SiOx interfacial lay
 | Thresholds carry the method's error | DFPT vs experiment MARD 16 %, TBmBJ about 15 %; ZrO2's JARVIS TBmBJ gap is 4.21 eV against 5.8 | Pass line = target × (1 − method error), declared before the run; a known material lost to it is recorded as the cost (FR3) |
 | A DFT value may sit on an unstable structure | All 5 grade-A entries with DFPT k > 100 have imaginary modes; 4 more with k between 28 and 73 do too | A phonon check is a necessary condition for grade A; unstable entries are demoted with the flag "DFPT at a dynamically unstable structure" (FR4) |
 | Evidence coverage bounds yield | Only 10.6 % of stable oxides carry a TBmBJ gap | Every deliverable reports coverage, not only counts (FR7) |
-| Predictions first | 37 predictions: 21 held, 12 failed, 4 unreadable; every failure logged with its direction | Every threshold change and new stage is registered before it runs (FR9) |
+| Predictions first | 59 predictions resolved: 31 held, 24 failed, 4 unreadable; every failure logged with its direction | Every threshold change and new stage is registered before it runs (FR9) |
 
 ## Functional requirements
 
@@ -71,7 +71,8 @@ The product states that proxies are not device metrics: the SiOx interfacial lay
 | Evidence coverage | Share of stable oxides with a TBmBJ gap / a DFPT dielectric constant | reported, no target | 10.6 % / about 1.5 % |
 | Unstable-structure detection | Share of grade-A entries found phonon-unstable | reported | 9/29 |
 | Compute cost | Wall time of a full run | under one hour on one CPU machine | funnel 75 s; phonons for 29 about 10 min; MACE relax for 35 about 5 min |
-| XRD QC gate | Accuracy on single clean / strained single / two-phase | above the strain-refined classic baseline: 100 % / 65 % / 50 % | baselines measured |
+| XRD QC gate | Accuracy on single clean / strained single / two-phase | above the strain-refined classic baseline: 100 % / 65 % / 50 % | Opus 5.5 arm B: 100 % / 97.5 % / 48.7 % public, 100 / 100 / 78.9 % held-out; two-phase pooled 59 % (95 % interval 46-70) |
+| Two-phase confidence | AUROC of the stated confidence, right vs wrong two-phase answers | above 0.5 before confidence may route items | 0.24 (arm B); below 0.5 in all three runs ([trace audit](trace-audit.md)) |
 
 North star: every number in the customer's candidate set can answer "how far does the evidence go".
 
@@ -103,7 +104,8 @@ Before any language model handles literature extraction, synthesis routes or exp
 | Low TBmBJ coverage bounds the grade-A list by data, not physics | Next version fills gaps with an MLIP or HSE subset; coverage reported |
 | Substrate match search too permissive | Reported only where the area is small; consider a tighter area cap |
 | Threshold rule blind to per-material uncertainty (the ZrO2 case) | v0.4 candidate rule, to be registered |
-| Model qualification not yet run | Waits on API keys; runs under the registered protocol |
+| Gate qualified on one model only (Opus 5.5) | Sonnet 5.5 and Haiku 5.5 registered (P60-P68); pilot first, USD 100 approved |
+| Confidence is anti-informative on two-phase items | Do not route by confidence; require every candidate ruled out before a two-phase verdict (harness arm, to be registered) |
 
 ## Roadmap
 
