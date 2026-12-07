@@ -2,9 +2,11 @@
 
 As of 2026-12-07 · script [scripts/trace_audit.py](../scripts/trace_audit.py) · data [results/xrd/trace_audit.json](../results/xrd/trace_audit.json)
 
-**Status: exploratory.** The audit was run after the fact on stored runs and was not registered.
-Its two findings are registered as predictions for new runs (P63, P64 in
-[registration.md](registration.md)), and this page will say whether they replicated.
+**Status: exploratory, then tested.** The audit was run after the fact on stored runs and was not
+registered. Its two findings were registered as predictions for new runs (P63, P64 in
+[registration.md](registration.md)) and tested on 2026-12-07: **both replicated for Opus 5.5 on
+57 new two-phase items, and neither replicated for Sonnet 5.5**, so both predictions failed as
+written ("for each new run"). See [Replication](#replication-2026-12-07) at the end.
 
 ## What was read
 
@@ -79,3 +81,36 @@ points the wrong way in all three runs.
   and not quoted as a result until it replicates.
 - Thinking was not returned, so "the model decided the leftover peaks were noise" is read from
   the answer text, not from its reasoning.
+
+## Replication (2026-12-07)
+
+Registered as P63 and P64; data in [results/xrd/trace_audit.json](../results/xrd/trace_audit.json)
+(arms A, B, B2 and the three new runs).
+
+| run | T3 answered | right / wrong | wrong that never simulated the minor phase | right that did | T3 AUROC | wrong at conf >= 0.8 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Opus 5.5 arm B, public (the audit) | 39 | 19 / 20 | 11 of 20 | 19 of 19 | 0.24 | 15 of 20 |
+| **Opus 5.5 arm B, t3ext (new items)** | 57 | 38 / 19 | **13 of 19** | **38 of 38** | **0.16** | 12 of 19 |
+| Sonnet 5.5 arm B, public | 31 | 10 / 21 | 7 of 21 | 10 of 10 | 0.53 | 3 of 21 |
+| Haiku 5.5 arm B, public | 6 | 0 / 6 | 1 of 6 | none right | not defined | 2 of 6 |
+
+**Finding 1 (search stops early): replicated for Opus, not for Sonnet.** On t3ext, Opus
+examined a median of 4 candidates on wrong answers against 7 on correct ones, never all nine on
+a wrong answer, and every correct answer had simulated the minor phase. Sonnet searched wider
+(median 6 on wrong answers, 9 on correct, all nine on 13 of 31 items); 14 of its 21 wrong
+answers had looked at the minor phase and left it out, and 10 of them named a wrong second
+phase or two wrong phases, an error class Opus almost never makes. Simulating the minor phase
+remains necessary for a correct answer in every run (67 of 67 correct answers did), but for
+Sonnet it is far from sufficient.
+
+**Finding 2 (confidence backwards on T3): replicated for Opus, not for Sonnet.** Opus t3ext:
+accuracy 17 of 18 at confidence 0.5-0.7 and 4 of 16 at 0.8-0.9. Sonnet's T3 confidence carries
+no information either way (0.53): it states 0.5-0.7 on 20 of 31 two-phase answers, right or
+wrong. Haiku answered too few items to read.
+
+What this changes: the two findings describe Opus 5.5 on this task and harness, and they are
+now measured on 96 two-phase answers, not 39. The product rule stands (do not route two-phase
+items by confidence; do not accept a two-phase verdict until every candidate is ruled out),
+and the registered next arm (rule out every candidate before answering) is aimed at Opus. Wider
+search alone is not the cure: Sonnet searched wider and was right less often (32 % vs 49 % on
+the same public items).

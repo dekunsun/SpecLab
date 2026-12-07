@@ -1,0 +1,50 @@
+[
+ {
+  "round": 1,
+  "batch_id": "msgbatch_01857ymdJhVKPAEk6tFWWXY1",
+  "n": 120,
+  "submitted_at": 1796606336.347528,
+  "collected": true,
+  "collected_at": 1796606460.3107913
+ },
+ {
+  "round": 2,
+  "batch_id": "msgbatch_019xEeqtYYDkMa2efWBrD9Mi",
+  "n": 118,
+  "submitted_at": 1796606460.9753597,
+  "collected": true,
+  "collected_at": 1796607124.8103952
+ },
+ {
+  "round": 3,
+  "batch_id": "msgbatch_01GWW4p5tUyr8VjLG5HAnCV5",
+  "n": 81,
+  "submitted_at": 1796607125.5933263,
+  "collected": true,
+  "collected_at": 1796607427.7602603
+ },
+ {
+  "round": 4,
+  "batch_id": "msgbatch_015HuGKS76EdWqWTvV3h4MMK",
+  "n": 38,
+  "submitted_at": 1796607428.4339929,
+  "collected": true,
+  "collected_at": 1796607609.690906
+ },
+ {
+  "round": 5,
+  "batch_id": "msgbatch_01CfynF4ndJVntcM3aa4fKNf",
+  "n": 5,
+  "submitted_at": 1796607610.019926,
+  "collected": true,
+  "collected_at": 1796607791.0538266
+ },
+ {
+  "round": 6,
+  "batch_id": "msgbatch_0178YjniC7LKz4FNw5gm7Nq7",
+  "n": 1,
+  "submitted_at": 1796607791.3428898,
+  "collected": true,
+  "collected_at": 1796607912.2198606
+ }
+]

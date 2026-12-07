@@ -44,6 +44,19 @@ Rules for every future paid run:
 Pilots plus estimates: USD 44.82, inside the USD 100; all three full runs go ahead. Worst case
 under the hard stops: 3.82 + 30 + 10 + 35 = 78.82.
 
+Full runs (2026-12-07 01:45 UTC):
+
+| run | estimate | actual | ratio | note |
+| --- | ---: | ---: | ---: | --- |
+| Sonnet 5.5, arm B, public | 26.45 | 24.00 | 0.91 | 105 of 120 answered |
+| Haiku 5.5, arm B, public | 1.46 | 1.19 | 0.82 | 19 of 120 answered; 101 items spent the cap thinking |
+| Opus 5.5, arm B, t3ext | 13.09 | 24.16 | 1.85 | the five pilot items were easier: median 3 tool calls and 4,551 output tokens in the pilot, 5 and 10,001 in the full run |
+| **P60-P68 total, pilots included** | 44.82 | **53.17** | 1.19 | of USD 100 approved; nothing skipped |
+
+Lesson: a five-item pilot taken from the head of one tier is not a sample of that tier. The Opus
+t3ext pilot under-read the per-item cost by 1.85x; the 1.2 margin did not cover it. A pilot for
+a single-tier set should draw its items at random (seeded) across the set, or take 10.
+
 Planned, not approved:
 
 | run | pilot needed | estimate from measured unit cost | decision it informs |

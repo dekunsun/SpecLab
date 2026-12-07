@@ -17,6 +17,7 @@ check what it made. Built with Claude Code as the engineer; the author owned sco
 | 2026-10-21 | XRD eval: 120 public items, 4 baselines | rule-based ceiling measured before any model ran |
 | 2026-10-21/22 | Four Opus 5.5 runs (arms A, B, B2, held-out) | tool-using arm qualified on one run; residual-tool arm retired |
 | 2026-12-07 | Trace audit of stored runs | two failure modes found; registered forward for replication |
+| 2026-12-07 | Sonnet 5.5, Haiku 5.5 (public), Opus on 60 new two-phase items | gate stays on Opus; both audit findings replicate for Opus only; USD 53 of 100 |
 
 ## Decisions and what drove them
 
@@ -39,24 +40,31 @@ check what it made. Built with Claude Code as the engineer; the author owned sco
 | arm B, public | 15-30 | 32.03 | 1.1-2.1 |
 | arm B2, public | 32-51 | 49.33 | in range, result not worth it |
 | arm B, held-out | 19 | 15.91 | 0.84 |
-| **total** | | **111.77** | |
+| P60-P68 pilots (Sonnet, Haiku, Opus t3ext) | | 3.82 | |
+| Sonnet 5.5, arm B, public | 26.45 | 24.00 | 0.91 |
+| Haiku 5.5, arm B, public | 1.46 | 1.19 | 0.82 |
+| Opus 5.5, arm B, t3ext | 13.09 | 24.16 | 1.85 |
+| **total** | | **164.94** | |
 
 Early estimates ran low because numbers tokenise one per token (20k input tokens per item) and
 every tool round resends the conversation. Since then: a 15-item pilot before any full run, a
 hard stop checked before every batch round, and each run names the decision it informs
-([budget rules](budget.md)). The held-out run, the first under these rules, landed at 0.84x.
+([budget rules](budget.md)). The held-out run, the first under these rules, landed at 0.84x;
+the P60-P68 batch at 1.19x overall (USD 53.17 of USD 100 approved), with the Opus t3ext run at
+1.85x because its five pilot items were easier than the set.
 
 ## Scoreboard
 
-59 registered predictions resolved: 31 held, 24 failed, 4 unreadable. Failures are logged with
+68 registered predictions resolved: 35 held, 29 failed, 4 unreadable. Failures are logged with
 their direction; the ones that changed the design are in the table above.
 
 ## Open risks and next step
 
 | risk | response |
 | --- | --- |
-| The gate is qualified on one model | P60-P68: Sonnet 5.5 and Haiku 5.5 on the same items (cost per correct answer by model size) |
-| Two-phase capability is 50-80 % on 58 items | 60 new two-phase items (P66-P67); rule-based baseline already scored on them |
-| The model stops searching early and is surest when wrong | replicate first (P63-P64); then a harness arm that requires every candidate ruled out |
+| The gate depends on one model | Sonnet 5.5 is below the rule-based baseline on T1 and T3 and costs the same per correct answer (USD 0.33); Haiku 5.5 answered 16 % (spent the cap thinking). The gate stays on Opus; a second vendor's model is the open check |
+| Two-phase capability | Opus pooled over 115 answered items: 62.6 % exact (95 % CI 53-71); on t3ext +3 points over the rule-based baseline on the same items, so not yet a margin over rules |
+| Opus stops searching early and is surest when wrong | replicated on 57 new items (AUROC 0.16); not seen in Sonnet. Next: a registered harness arm that requires every candidate ruled out |
+| Pilots under-read cost on single-tier sets | the Opus t3ext pilot read 1.85x low; pilots now drawn at random across the set |
 | Funnel stops before device-relevant checks (band offset to Si, reaction with Si, precursors) | declared in the spec as not screened; next funnel version |
 | No material has been made | v1.0 needs one partner lab; the product's claims stop at "computed" until then |

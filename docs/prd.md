@@ -12,7 +12,7 @@ As of 2026-12-07 · Dekun Sun · [中文版](prd.zh.md) · See also: [proposal](
 | Most dangerous failure | Delivering a computed number as a verified property: a threshold with no method error, an estimator used as a screen, a DFT value computed at an unstable structure |
 | Core design | The system removes a candidate only on DFT-level evidence; proxies grade, they do not reject; every threshold carries its method's error; every candidate carries an evidence grade and a list of what is unverified; predictions are registered before every run |
 | Measures | 100 % recall of known positives; known negatives removed at the textbook stage; grade-A yield and evidence coverage; cost and cycle time per candidate; an XRD quality-control gate |
-| Status | v0.3 funnel: 93,902 JARVIS entries to 20 grade-A candidates. XRD qualification: Opus 5.5 with the simulate_pattern tool passed the held-out gate on one run. 59 registered predictions: 31 held, 24 failed, 4 unreadable. No material made |
+| Status | v0.3 funnel: 93,902 JARVIS entries to 20 grade-A candidates. XRD qualification: Opus 5.5 with the simulate_pattern tool passed the held-out gate on one run. 68 registered predictions: 35 held, 29 failed, 4 unreadable. No material made |
 
 ## Problem and users
 
@@ -42,7 +42,7 @@ The product states that proxies are not device metrics: the SiOx interfacial lay
 | Thresholds carry the method's error | DFPT vs experiment MARD 16 %, TBmBJ about 15 %; ZrO2's JARVIS TBmBJ gap is 4.21 eV against 5.8 | Pass line = target × (1 − method error), declared before the run; a known material lost to it is recorded as the cost (FR3) |
 | A DFT value may sit on an unstable structure | All 5 grade-A entries with DFPT k > 100 have imaginary modes; 4 more with k between 28 and 73 do too | A phonon check is a necessary condition for grade A; unstable entries are demoted with the flag "DFPT at a dynamically unstable structure" (FR4) |
 | Evidence coverage bounds yield | Only 10.6 % of stable oxides carry a TBmBJ gap | Every deliverable reports coverage, not only counts (FR7) |
-| Predictions first | 59 predictions resolved: 31 held, 24 failed, 4 unreadable; every failure logged with its direction | Every threshold change and new stage is registered before it runs (FR9) |
+| Predictions first | 68 predictions resolved: 35 held, 29 failed, 4 unreadable; every failure logged with its direction | Every threshold change and new stage is registered before it runs (FR9) |
 
 ## Functional requirements
 
