@@ -595,3 +595,16 @@ held-out draw did.
   before answering, and confidence is not used to route items.
 - t3ext narrows the two-phase rate: pooled with the earlier 58 answered items, about 115 items,
   roughly +-9 points at 95 %.
+
+- 2026-12-07 01:20 UTC Amendment (cost only; every accuracy prediction stays as registered).
+  Pilots done, no API error, no parameter fix needed: Sonnet 5.5 public 15 items USD 2.76
+  (0.184 per item), Haiku 5.5 public 15 items USD 0.15 (0.010), Opus 5.5 t3ext 5 items USD 0.91
+  (0.182). Estimates that replace the pre-pilot figures: Sonnet 0.184 x 120 x 1.2 = USD 26.45;
+  Haiku 0.010 x 120 x 1.2 = USD 1.46; Opus t3ext 0.182 x 60 x 1.2 = USD 13.09. Pilots plus
+  estimates USD 44.82, inside the USD 100, so all three full runs are made, with the registered
+  --budget 30 / 10 / 35. Observations from the pilots, recorded before the full runs and not
+  acted on (the prompt, the cap and the tool stay as registered): Haiku called all nine
+  candidates in parallel in round 1 and then spent the whole 16,000-token cap thinking in round
+  2 on 14 of 15 items (max_tokens stop, empty answer), so its coverage will be low; Sonnet
+  stopped at max_tokens on 3 of 5 pilot T3 items. Pilot items are the first five of each tier
+  and are rerun inside the full runs; pilot scores are not read against any prediction.
