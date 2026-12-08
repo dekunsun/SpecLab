@@ -5,8 +5,8 @@ As of 2026-12-07 · one page for a program review · details in the [README](../
 **Goal.** Turn an industrial customer's material spec (here a next-generation high-k gate
 dielectric) into a short candidate list where every number says how far its evidence goes, and
 qualify the characterisation step (XRD phase identification) that an automated lab would use to
-check what it made. Built with Claude Code as the engineer; the author owned scope, the rules
-(register predictions before every run, keep every run) and every spending decision.
+check what it made. The author owned scope, the rules (register predictions before every run,
+keep every run) and every spending decision.
 
 ## Milestones
 
