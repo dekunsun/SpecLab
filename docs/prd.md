@@ -1,6 +1,6 @@
 # SpecLab PRD
 
-As of 2026-12-07 · Dekun Sun · [中文版](prd.zh.md) · See also: [proposal](speclab-proposal.md) · [registration and deviation log](registration.md) · [v0.3 deliverable](../results/funnel/v0.3_gradeA.md)
+As of 2026-12-07 · Dekun Sun · [中文版](prd.zh.md) · See also: [registration and deviation log](registration.md) · [v0.3 deliverable](../results/funnel/v0.3_gradeA.md)
 
 ## One page
 
@@ -88,7 +88,7 @@ Before any language model handles literature extraction, synthesis routes or exp
 | Cycle time | Spec freeze to candidate dossier: under one hour on one CPU machine today |
 | Experimental assumption | At a few hundred samples a day, combinatorial deposition and XRD screening of 20 grade-A candidates takes one to two days; the bottleneck is phase-ID QC, not deposition |
 | Data pipeline | Every run written to results/, invalid runs included; items and answers separated; the held-out set was meant to be stored as a hash only and was committed by mistake (corrected 2026-10-22; see registration) |
-| Cost | Compute near zero; model evals billed per token (proposal appendix) |
+| Cost | Compute near zero; model evals billed per token (see [budget](budget.md)) |
 
 ## Non-goals
 
