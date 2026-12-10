@@ -1,0 +1,26 @@
+[
+ {
+  "round": 1,
+  "batch_id": "msgbatch_014aiM9fVZbzFqgeyjELXg7a",
+  "n": 120,
+  "submitted_at": 1796606336.2970207,
+  "collected": true,
+  "collected_at": 1796606584.2116718
+ },
+ {
+  "round": 2,
+  "batch_id": "msgbatch_018xLWvt8cAq5JagCkkwgbFy",
+  "n": 119,
+  "submitted_at": 1796606585.2370994,
+  "collected": true,
+  "collected_at": 1796606766.6401079
+ },
+ {
+  "round": 3,
+  "batch_id": "msgbatch_01RQxaxc2WaJsDTDR4kM1oce",
+  "n": 1,
+  "submitted_at": 1796606766.9080925,
+  "collected": true,
+  "collected_at": 1796606887.6845894
+ }
+]

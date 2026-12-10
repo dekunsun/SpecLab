@@ -522,3 +522,140 @@ held-out set before any verdict, and the three are reported together. If coverag
   Product reading unchanged: single-phase identification is solved at this difficulty;
   two-phase is 50-80 % and bounded by light minor phases; the T3 figure needs more items,
   not more runs, before it is quoted as a capability.
+
+# Registration: model size (Sonnet 5.5, Haiku 5.5) and a two-phase extension set (written before the runs)
+
+Registered 2026-12-07 (PT), before any pilot. Budget approved by the author: USD 100 in total
+for everything below, pilots included.
+
+## Where the hypotheses come from
+
+`scripts/trace_audit.py` (2026-12-07, exploratory, after the fact, no model call) read the stored
+traces of arms A, B and B2 on the public set ([results/xrd/trace_audit.json](../results/xrd/trace_audit.json),
+[docs/trace-audit.md](trace-audit.md)). Two findings, not registered when they were found, are
+registered here as predictions for runs that have not happened:
+
+1. **Search stops early.** Arm B, T3: all 19 correct answers had simulated the minor phase; 11 of
+   the 20 wrong answers never simulated it (median 3 candidates examined against 5 for correct
+   answers, of nine).
+2. **Confidence runs backwards on two-phase items.** AUROC of the stated confidence for right vs
+   wrong T3 answers: arm A 0.32, arm B 0.24, arm B2 0.34 (0.5 = no information). Arm B: 15 of
+   20 wrong T3 answers carry confidence 0.8 or more. Over all tiers the AUROC is 0.69-0.80.
+
+## Protocol
+
+Arm B unchanged (prompt, simulate_pattern tool, 16,000 cap, 12-call limit, effort high, Batches
+API), with one harness change from the arm B2 lesson: an item that reaches the call limit gets
+one final turn with tool_choice "none" instead of being closed inside a tool turn. Arm B public
+and held-out never reached the limit (max 9 calls), so the change does not touch the Opus rows.
+
+| run | set | estimate before pilot (Opus token counts at the model's batch price, x1.2) | --budget |
+| --- | --- | ---: | ---: |
+| Sonnet 5.5, arm B | public, 120 | 0.134 x 120 x 1.2 = USD 19 | 30 |
+| Haiku 5.5, arm B | public, 120 | 0.007 x 120 x 1.2 = USD 1 | 10 |
+| Opus 5.5, arm B | t3ext, 60 new two-phase items | 0.328 x 60 x 1.2 = USD 24 | 35 |
+
+Each starts with `--pilot 5` (15 items for the public set, 5 for t3ext) at `--budget 5`; the
+pilot's per-item cost x items x 1.2 replaces the estimate above before the full run. Smaller
+models may call the tool more, so the pre-pilot figures are lower bounds.
+
+The extension set: `scripts/make_xrd_t3ext.py`, seed 20261207, same pool and generator as the
+public T3 tier, 60 items (11 with a minor phase below 0.15 weight; median minor weight 0.213).
+sha256 items `82a2f6cd7f9cd8fecb7beaad966de14de9b1c729d182be7facf578d2f4e6e62e`, answers
+`4c8e7db8ea56fe1217754e42817cbc8a57a5abdaca485f3711c7f6ef32d9a559`. Baselines on it, run before
+any model: classic NNLS 35.0 % exact, classic with strain refinement 63.3 % (Jaccard 0.79);
+the refined baseline scored 50 % on the public T3 tier, so this draw looks easier, as the
+held-out draw did.
+
+## Predictions
+
+| id | prediction |
+| --- | --- |
+| P60 | Sonnet 5.5: coverage >= 95 %; T1 >= 95 %; T2 >= 85 %; T3 exact 30-55 % |
+| P61 | Haiku 5.5: coverage >= 90 %; T1 >= 85 %; T2 60-90 %; T3 exact 10-40 % |
+| P62 | Order on T2 and on T3 exact: Opus >= Sonnet >= Haiku (a tie within 5 points counts as held) |
+| P63 | Early stop replicates for each new run with at least 8 wrong T3 answers: at least half of the wrong T3 answers never simulated the minor phase, and at least 90 % of the correct ones did |
+| P64 | Backward confidence replicates: T3 AUROC below 0.5 for each new run with at least 8 right and 8 wrong T3 answers |
+| P65 | Cost per item at batch price: Sonnet 0.35-0.8x Opus arm B (USD 0.27); Haiku at most 0.1x |
+| P66 | Opus on t3ext: T3 exact 50-75 %, within 10 points of the refined baseline on the same items (63.3 %) |
+| P67 | Opus on t3ext, minor phase below 0.15 weight: exact at most 40 % |
+| P68 | Every run: no item ends without an answer because of the call limit (items that reach it answer in the final turn) |
+
+## What each outcome means for the product
+
+- If Sonnet holds P60 and sits above the refined baseline on every tier (100 / 65 / 50 public),
+  the QC gate is not Opus-specific and costs about half as much per item; the gate's model
+  choice becomes a cost decision. If it falls below the baseline on T2 or T3, the gate stays
+  on Opus and the report states the cost of that choice per correct answer.
+- If Haiku is near the refined baseline on T1/T2, it is a cheap first pass for single-phase
+  items with Opus or rules behind it; that is a routing design, not a qualification.
+- P63 and P64 decide whether the two audit findings are properties of the task and harness
+  (they replicate across model sizes) or of one model. If they replicate, the next arm is a
+  harness change, registered separately: the prompt asks the model to rule out every candidate
+  before answering, and confidence is not used to route items.
+- t3ext narrows the two-phase rate: pooled with the earlier 58 answered items, about 115 items,
+  roughly +-9 points at 95 %.
+
+- 2026-12-07 01:20 UTC Amendment (cost only; every accuracy prediction stays as registered).
+  Pilots done, no API error, no parameter fix needed: Sonnet 5.5 public 15 items USD 2.76
+  (0.184 per item), Haiku 5.5 public 15 items USD 0.15 (0.010), Opus 5.5 t3ext 5 items USD 0.91
+  (0.182). Estimates that replace the pre-pilot figures: Sonnet 0.184 x 120 x 1.2 = USD 26.45;
+  Haiku 0.010 x 120 x 1.2 = USD 1.46; Opus t3ext 0.182 x 60 x 1.2 = USD 13.09. Pilots plus
+  estimates USD 44.82, inside the USD 100, so all three full runs are made, with the registered
+  --budget 30 / 10 / 35. Observations from the pilots, recorded before the full runs and not
+  acted on (the prompt, the cap and the tool stay as registered): Haiku called all nine
+  candidates in parallel in round 1 and then spent the whole 16,000-token cap thinking in round
+  2 on 14 of 15 items (max_tokens stop, empty answer), so its coverage will be low; Sonnet
+  stopped at max_tokens on 3 of 5 pilot T3 items. Pilot items are the first five of each tier
+  and are rerun inside the full runs; pilot scores are not read against any prediction.
+
+- 2026-12-07 01:45 UTC (2026-12-06 17:45 PT) P60-P68 full runs done, in parallel, Batches API,
+  arm B unchanged; no API error, no deviation, no resume. Sonnet 5.5 public: 6 rounds, 105 of
+  120 answered, median 6 tool calls (max 9), USD 24.00. Haiku 5.5 public: 3 rounds, 19 of 120
+  answered, median 9 tool calls, USD 1.19. Opus 5.5 t3ext: 5 rounds, 57 of 60 answered, median
+  5 tool calls (max 9), USD 24.16. Every non-answer in all three runs (15, 101, 3) is a
+  max_tokens stop whose last turn is thinking only: the model spent the 16,000-token cap
+  reasoning and never wrote the answer. No item reached the 12-call limit, so the final-turn
+  fix was never exercised (final_turns 0 in every run). Pilots plus full runs: USD 53.17 of
+  the USD 100 approved.
+  - P60 FAILED on three of four clauses: coverage 87.5 % (100 / 85 / 77.5 % by tier; all 15
+    silences are max_tokens stops), T1 90.0 % (36 of 40; 3 wrong phase, 1 spurious second),
+    T2 79.4 % (27 of 34). T3 exact 32.3 % (10 of 31, Jaccard 0.58) is inside 30-55 %.
+  - P61 FAILED: coverage 15.8 % (20 / 12.5 / 15 %), against >= 90 %. Of 120 items, 101 ended
+    with the cap spent on thinking after the model had simulated all nine candidates in round
+    1. On the 19 answers: T1 7 of 8, T2 4 of 5, T3 0 of 6; the T1 and T2 rates sit inside the
+    registered ranges but rest on 8 and 5 items and are not read as a result.
+  - P62 held as written: T2 Opus 97.5 / Sonnet 79.4 / Haiku 80.0 (Haiku above Sonnet by 0.6,
+    a tie within 5); T3 exact 48.7 / 32.3 / 0. Counting silence as not correct (exact over
+    all 40 items) the order is strict on both tiers: T2 97.5 / 67.5 / 10; T3 47.5 / 25 / 0.
+  - P63 FAILED: it replicates for Opus on t3ext (13 of 19 wrong answers never simulated the
+    minor phase; 38 of 38 correct ones did) and not for Sonnet (7 of 21 wrong answers never
+    simulated it, below half; 10 of 10 correct did). Sonnet searched wider (median 6 of 9
+    candidates on wrong answers, 9 on correct, all nine on 13 items); 14 of its 21 wrong
+    answers had simulated the minor phase and left it out ("looked and rejected"). Its error
+    classes: 11 major only, 6 major + wrong second, 1 minor + wrong second, 3 both wrong;
+    Opus on t3ext: 17 major only, 2 major + wrong second. Haiku: 6 wrong T3 answers,
+    below the 8 the prediction requires; not read.
+  - P64 FAILED: Opus on t3ext replicates strongly (T3 AUROC 0.16; 12 of 19 wrong answers at
+    confidence 0.8 or above; accuracy 94 % in the 0.5-0.7 bin and 25 % in 0.8-0.9). Sonnet
+    does not: T3 AUROC 0.53 (no information, not backwards; 10 right, 21 wrong; 3 wrong at
+    >= 0.8). Haiku: no right T3 answer; not read.
+  - P65 held: Sonnet USD 0.200 per item = 0.75x Opus arm B (0.267); Haiku USD 0.0099 = 0.04x.
+  - P66 held: Opus t3ext exact 66.7 % (38 of 57; Wilson 54-78), Jaccard 0.83, coverage 95 %;
+    +3.4 points over the refined baseline on the same items (63.3 %).
+  - P67 FAILED high: minor phase below 0.15, 7 of 11 exact (63.6 %, Wilson 35-85), against at
+    most 40 %. 0.15-0.25: 14 of 24; 0.25 and above: 17 of 22. Errors: 17 "major only", 2 major
+    + wrong second.
+  - P68 held, vacuously: no item ended without an answer because of the call limit; none
+    reached it (max 9 calls in every run).
+  Reading per the registration's product section: Sonnet falls below the refined baseline on
+  T1 (90 vs 100) and T3 (32.3 vs 50) and sits above it on T2 only on answered items (79.4 vs
+  65; 67.5 over all items), so the gate stays on Opus. Cost per correct answer on the public
+  set: Opus arm B USD 0.33 (98 correct), Sonnet USD 0.33 (73 correct), Haiku USD 0.11 (11
+  correct): Sonnet's lower price per item buys nothing per correct answer. Haiku at this cap
+  and effort is not a usable first pass; whether a larger cap or lower effort changes that is
+  a new registration, not a reading of this one. The two audit findings are properties of
+  Opus on this task and harness (both replicated on 57 new items), not of the task alone:
+  Sonnet searches wider and is not over-confident, and still answers fewer two-phase items
+  right. Opus two-phase exact pooled over public, held-out and t3ext: 72 of 115 (62.6 %,
+  Wilson 53-71). Scoreboard after P60-P68: 68 resolved, 35 held, 29 failed, 4 unreadable.

@@ -1,0 +1,48 @@
+{
+ "run": "claude-sonnet-5-5_armB_batch_public_run1_pilot5",
+ "model": "claude-sonnet-5-5",
+ "effort": "high",
+ "final_turns": 0,
+ "items": 15,
+ "answered": 12,
+ "api_errors": 0,
+ "rounds": 4,
+ "tool_calls_median": 4,
+ "tool_calls_max": 9,
+ "output_tokens_median": 4661,
+ "max_tokens_stops": 3,
+ "usage": {
+  "input": 1965975,
+  "output": 157898
+ },
+ "cost_usd_batch_price": 2.76,
+ "score": {
+  "T1": {
+   "n": 5,
+   "answered": 5,
+   "exact": 5,
+   "jaccard": 5.0,
+   "exact_rate": 1.0,
+   "jaccard_mean": 1.0,
+   "coverage": 1.0
+  },
+  "T2": {
+   "n": 5,
+   "answered": 5,
+   "exact": 4,
+   "jaccard": 4.0,
+   "exact_rate": 0.8,
+   "jaccard_mean": 0.8,
+   "coverage": 1.0
+  },
+  "T3": {
+   "n": 5,
+   "answered": 2,
+   "exact": 1,
+   "jaccard": 1.3333333333333333,
+   "exact_rate": 0.5,
+   "jaccard_mean": 0.667,
+   "coverage": 0.4
+  }
+ }
+}

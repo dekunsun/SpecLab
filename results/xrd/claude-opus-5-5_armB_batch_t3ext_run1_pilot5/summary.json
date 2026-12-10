@@ -1,0 +1,30 @@
+{
+ "run": "claude-opus-5-5_armB_batch_t3ext_run1_pilot5",
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "final_turns": 0,
+ "items": 5,
+ "answered": 5,
+ "api_errors": 0,
+ "rounds": 3,
+ "tool_calls_median": 3,
+ "tool_calls_max": 5,
+ "output_tokens_median": 4551,
+ "max_tokens_stops": 0,
+ "usage": {
+  "input": 323551,
+  "output": 26227
+ },
+ "cost_usd_batch_price": 0.91,
+ "score": {
+  "T3": {
+   "n": 5,
+   "answered": 5,
+   "exact": 2,
+   "jaccard": 3.5,
+   "exact_rate": 0.4,
+   "jaccard_mean": 0.7,
+   "coverage": 1.0
+  }
+ }
+}

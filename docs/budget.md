@@ -32,6 +32,31 @@ Rules for every future paid run:
 | arm B2 public | 32-51 (1.0-1.6x B) | 49.33 | inside, but the run was not worth it |
 | arm B held-out | 19 (0.27 x 60 x 1.2) | 15.91 | 0.84 |
 
+### P60-P68 pilots (2026-12-07, USD 100 approved in total)
+
+| pilot | items | actual | per item | full-run estimate (per item x items x 1.2) | --budget |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Sonnet 5.5, arm B, public | 15 | 2.76 | 0.184 | 0.184 x 120 x 1.2 = 26.45 | 30 |
+| Haiku 5.5, arm B, public | 15 | 0.15 | 0.010 | 0.010 x 120 x 1.2 = 1.46 | 10 |
+| Opus 5.5, arm B, t3ext | 5 | 0.91 | 0.182 | 0.182 x 60 x 1.2 = 13.09 | 35 |
+| **pilots total** | | **3.82** | | **estimates total 41.00** | |
+
+Pilots plus estimates: USD 44.82, inside the USD 100; all three full runs go ahead. Worst case
+under the hard stops: 3.82 + 30 + 10 + 35 = 78.82.
+
+Full runs (2026-12-07 01:45 UTC):
+
+| run | estimate | actual | ratio | note |
+| --- | ---: | ---: | ---: | --- |
+| Sonnet 5.5, arm B, public | 26.45 | 24.00 | 0.91 | 105 of 120 answered |
+| Haiku 5.5, arm B, public | 1.46 | 1.19 | 0.82 | 19 of 120 answered; 101 items spent the cap thinking |
+| Opus 5.5, arm B, t3ext | 13.09 | 24.16 | 1.85 | the five pilot items were easier: median 3 tool calls and 4,551 output tokens in the pilot, 5 and 10,001 in the full run |
+| **P60-P68 total, pilots included** | 44.82 | **53.17** | 1.19 | of USD 100 approved; nothing skipped |
+
+Lesson: a five-item pilot taken from the head of one tier is not a sample of that tier. The Opus
+t3ext pilot under-read the per-item cost by 1.85x; the 1.2 margin did not cover it. A pilot for
+a single-tier set should draw its items at random (seeded) across the set, or take 10.
+
 Planned, not approved:
 
 | run | pilot needed | estimate from measured unit cost | decision it informs |

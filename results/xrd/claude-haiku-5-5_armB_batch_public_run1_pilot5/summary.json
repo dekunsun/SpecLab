@@ -1,0 +1,48 @@
+{
+ "run": "claude-haiku-5-5_armB_batch_public_run1_pilot5",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "final_turns": 0,
+ "items": 15,
+ "answered": 1,
+ "api_errors": 0,
+ "rounds": 2,
+ "tool_calls_median": 9,
+ "tool_calls_max": 9,
+ "output_tokens_median": 17315,
+ "max_tokens_stops": 14,
+ "usage": {
+  "input": 1639326,
+  "output": 279371
+ },
+ "cost_usd_batch_price": 0.15,
+ "score": {
+  "T1": {
+   "n": 5,
+   "answered": 1,
+   "exact": 1,
+   "jaccard": 1.0,
+   "exact_rate": 1.0,
+   "jaccard_mean": 1.0,
+   "coverage": 0.2
+  },
+  "T2": {
+   "n": 5,
+   "answered": 0,
+   "exact": 0,
+   "jaccard": 0.0,
+   "exact_rate": null,
+   "jaccard_mean": null,
+   "coverage": 0.0
+  },
+  "T3": {
+   "n": 5,
+   "answered": 0,
+   "exact": 0,
+   "jaccard": 0.0,
+   "exact_rate": null,
+   "jaccard_mean": null,
+   "coverage": 0.0
+  }
+ }
+}

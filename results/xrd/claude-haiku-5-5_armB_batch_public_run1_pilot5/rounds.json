@@ -1,0 +1,18 @@
+[
+ {
+  "round": 1,
+  "batch_id": "msgbatch_01A8v5XMe8RWgVL3bNHKacgF",
+  "n": 15,
+  "submitted_at": 1796605741.158277,
+  "collected": true,
+  "collected_at": 1796605833.07394
+ },
+ {
+  "round": 2,
+  "batch_id": "msgbatch_016fWG6cDUiSuUQSuB2Bnyaz",
+  "n": 15,
+  "submitted_at": 1796605833.4581547,
+  "collected": true,
+  "collected_at": 1796606014.9696147
+ }
+]

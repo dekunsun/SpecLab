@@ -8,7 +8,7 @@ import numpy as np
 from . import prompts, xrd
 
 MODEL = "claude-opus-5-5"
-PRICE = {"claude-opus-5-5": (4.0, 20.0), "claude-sonnet-5-5": (2.0, 10.0)}   # $/MTok in, out (reference table 2026-10)
+PRICE = {"claude-opus-5-5": (4.0, 20.0), "claude-sonnet-5-5": (2.0, 10.0), "claude-haiku-5-5": (0.10, 0.50)}   # $/MTok in, out (reference table 2026-11; Haiku 5.5 rate is for prompts up to 100K tokens)
 
 TOOL = {"name": "simulate_pattern", "description": "Return the simulated clean powder pattern (no strain, no noise) of one candidate id on the item's 10-80 degree, 0.05 degree grid, as intensities normalised to 100.",
         "input_schema": {"type": "object", "properties": {"candidate_id": {"type": "string"}}, "required": ["candidate_id"], "additionalProperties": False}, "strict": True}

@@ -1,0 +1,20 @@
+{
+ "classic_nnls": {
+  "n": 60,
+  "answered": 60,
+  "exact": 21,
+  "jaccard": 33.33333333333332,
+  "exact_rate": 0.35,
+  "jaccard_mean": 0.556,
+  "coverage": 1.0
+ },
+ "classic_refined": {
+  "n": 60,
+  "answered": 60,
+  "exact": 38,
+  "jaccard": 47.33333333333334,
+  "exact_rate": 0.633,
+  "jaccard_mean": 0.789,
+  "coverage": 1.0
+ }
+}
