@@ -14,7 +14,8 @@ conversation. The dry run exposed the first; the other two were only visible aft
 
 Rules for every future paid run:
 
-1. **Pilot first.** `--pilot 5` (5 items per tier, 15 items) on any new arm, model or set. Its
+1. **Pilot first.** `--pilot 5` (5 items per tier drawn at random with a
+   fixed seed, 15 items) on any new arm, model or set. Its
    per-item cost x items x 1.2 is the estimate that goes into the registration. No full run
    without a pilot number.
 2. **Hard stop in the runner.** `--budget` is checked before every round is submitted
@@ -55,7 +56,8 @@ Full runs (2026-12-07 01:45 UTC):
 
 Lesson: a five-item pilot taken from the head of one tier is not a sample of that tier. The Opus
 t3ext pilot under-read the per-item cost by 1.85x; the 1.2 margin did not cover it. A pilot for
-a single-tier set should draw its items at random (seeded) across the set, or take 10.
+a single-tier set should draw its items at random (seeded) across the set, or take 10. Both batch
+runners draw at random since 2026-12-28 (`speclab/pilot.py`); until then they took the first N.
 
 Planned, not approved:
 

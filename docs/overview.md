@@ -55,7 +55,8 @@ the P60-P68 batch at 1.19x overall (USD 53.17 of USD 100 approved), with the Opu
 
 ## Scoreboard
 
-68 registered predictions resolved: 35 held, 29 failed, 4 unreadable. Failures are logged with
+68 registered predictions: 33 held, 30 failed, 4 unreadable, 1 (P47) amended before it was run (P56-P59
+replaced it). Failures are logged with
 their direction; the ones that changed the design are in the table above.
 
 ## Open risks and next step
@@ -65,6 +66,6 @@ their direction; the ones that changed the design are in the table above.
 | The gate depends on one model | Sonnet 5.5 is below the rule-based baseline on T1 and T3 and costs the same per correct answer (USD 0.33); Haiku 5.5 answered 16 % (spent the cap thinking). The gate stays on Opus; a second vendor's model is the open check |
 | Two-phase capability | Opus pooled over 115 answered items: 62.6 % exact (95 % CI 53-71); on t3ext +3 points over the rule-based baseline on the same items, so not yet a margin over rules |
 | Opus stops searching early and is surest when wrong | replicated on 57 new items (AUROC 0.16); not seen in Sonnet. Next: a registered harness arm that requires every candidate ruled out |
-| Pilots under-read cost on single-tier sets | the Opus t3ext pilot read 1.85x low; pilots now drawn at random across the set |
+| Pilots under-read cost on single-tier sets | the Opus t3ext pilot read 1.85x low; pilots now drawn at random (seeded) within each tier across the set |
 | Funnel stops before device-relevant checks (band offset to Si, reaction with Si, precursors) | declared in the spec as not screened; next funnel version |
 | No material has been made | v1.0 needs one partner lab; the product's claims stop at "computed" until then |

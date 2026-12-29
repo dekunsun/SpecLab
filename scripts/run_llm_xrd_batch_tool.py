@@ -16,7 +16,7 @@ those runs are unaffected.
 import argparse, json, os, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from speclab import xrd, llm, prompts
+from speclab import xrd, llm, pilot, prompts
 import anthropic
 
 ap = argparse.ArgumentParser()
@@ -25,7 +25,7 @@ ap.add_argument("--poll", type=int, default=60); ap.add_argument("--max-rounds",
 ap.add_argument("--model", default=llm.MODEL, choices=sorted(llm.PRICE)); ap.add_argument("--max-tool-calls", type=int, default=12)
 ap.add_argument("--arm", default="B", choices=["B", "B2"], help="B: simulate_pattern only. B2: plus fit_and_residual")
 ap.add_argument("--budget", type=float, default=40.0, help="hard stop in USD at batch price: no round is submitted once the running total exceeds it")
-ap.add_argument("--pilot", type=int, default=0, help="run only the first N items of each tier (cost measurement before a full run); run name gets a _pilotN suffix")
+ap.add_argument("--pilot", type=int, default=0, help="run only N items of each tier, drawn at random with a fixed seed (cost measurement before a full run); run name gets a _pilotNr suffix")
 ap.add_argument("--resume-errored", action="store_true", help="reopen items whose last round errored at the API (e.g. a spend cap) and continue them; their earlier rounds are kept")
 a = ap.parse_args()
 key = os.environ.get("SPECLAB_ANTHROPIC_KEY") or os.environ.get("ANTHROPIC_API_KEY")
@@ -37,12 +37,9 @@ SETS = {"public": ("items/xrd_public.json", "items/xrd_public_answers.json"), "t
 items_path, ans_path = (Path(p) for p in SETS[a.set])
 items = json.loads(items_path.read_text()); answers = json.loads(ans_path.read_text())
 if a.pilot:
-    keep = []
-    for tier in ("T1", "T2", "T3"):
-        keep += [it for it in items if it["tier"] == tier][: a.pilot]
-    items = keep; answers = {k: v for k, v in answers.items() if k in {it["id"] for it in items}}
+    items = pilot.draw(items, a.pilot); answers = {k: v for k, v in answers.items() if k in {it["id"] for it in items}}
 by_id = {it["id"]: it for it in items}
-run_name = f"{a.model}_arm{a.arm}_batch_{a.set}_run{a.run}" + (f"_pilot{a.pilot}" if a.pilot else "")
+run_name = f"{a.model}_arm{a.arm}_batch_{a.set}_run{a.run}" + (f"_pilot{a.pilot}r" if a.pilot else "")
 PIN, POUT = llm.PRICE[a.model]
 def spent_so_far(states):
     return sum(s["usage"]["input"] for s in states.values()) / 1e6 * PIN * 0.5 + sum(s["usage"]["output"] for s in states.values()) / 1e6 * POUT * 0.5

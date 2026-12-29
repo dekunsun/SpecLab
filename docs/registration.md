@@ -659,3 +659,14 @@ held-out draw did.
   Sonnet searches wider and is not over-confident, and still answers fewer two-phase items
   right. Opus two-phase exact pooled over public, held-out and t3ext: 72 of 115 (62.6 %,
   Wilson 53-71). Scoreboard after P60-P68: 68 resolved, 35 held, 29 failed, 4 unreadable.
+
+- 2026-12-28 (PT) Correction to the scoreboard. Recounted verdict by verdict from the entries above, the
+  total after P60-P68 is 33 held, 30 failed, 4 unreadable (P27-P30) and 1 amended before it was
+  run (P47, replaced by P56-P59), 68 in all. The line above (35 / 29 / 4) was a running total added
+  up by hand and is left as written; the verdicts themselves do not change. Held: P2, P3, P6-P8,
+  P10-P12, P15, P16, P19, P21, P22 (as amended), P25, P26, P31-P35, P37, P43, P46, P48, P49,
+  P54-P56, P59, P62, P65, P66, P68. Failed: P1, P4, P5, P9, P13, P14, P17, P18, P20, P23, P24,
+  P36, P38-P42, P44, P45, P50-P53, P57, P58, P60, P61, P63, P64, P67.
+- 2026-12-28 (PT) Pilots: from now on `--pilot N` draws N items per tier at random with a fixed seed
+  (speclab/pilot.py) and names the run `_pilotNr`. The P60-P68 pilots took the first five of each
+  tier, as recorded above.

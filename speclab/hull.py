@@ -6,12 +6,12 @@ from functools import lru_cache
 from pymatgen.core import Composition
 from pymatgen.analysis.phase_diagram import PhaseDiagram, PDEntry
 
-_INDEX = None
+# One index per entry list, keyed by identity. The list is kept beside its index so its id cannot be reused.
+_INDEXES: dict[int, tuple[list, dict]] = {}
 
 
 def _index(entries):
-    global _INDEX
-    if _INDEX is None:
+    if id(entries) not in _INDEXES:
         idx = {}
         for x in entries:
             ef = x.get("formation_energy_peratom")
@@ -20,8 +20,8 @@ def _index(entries):
             except (TypeError, ValueError):
                 continue
             idx.setdefault(frozenset(x["elements"]), []).append((x["jid"], x["formula"], ef, x["nat"]))
-        _INDEX = idx
-    return _INDEX
+        _INDEXES[id(entries)] = (entries, idx)
+    return _INDEXES[id(entries)][1]
 
 
 def _subsets(elements):
@@ -32,8 +32,8 @@ def _subsets(elements):
 
 
 @lru_cache(maxsize=None)
-def _pd(chemsys: frozenset, _entries_id: int):
-    idx = _INDEX
+def _pd(chemsys: frozenset, entries_id: int):
+    idx = _INDEXES[entries_id][1]
     pde = [PDEntry(Composition(el), 0.0, name=el) for el in chemsys]
     for sub in _subsets(chemsys):
         for jid, formula, ef, nat in idx.get(sub, []):
@@ -46,7 +46,7 @@ def _pd(chemsys: frozenset, _entries_id: int):
 
 
 def e_above_hull(entries, x) -> float | None:
-    idx = _index(entries)
+    _index(entries)
     chemsys = frozenset(x["elements"])
     pd = _pd(chemsys, id(entries))
     if pd is None:

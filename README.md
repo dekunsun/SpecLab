@@ -11,7 +11,7 @@ every step has an eval and an evidence grade.
 
 **Status (2026-12-07): v0.3. Three funnel versions, two validations, a potential cross-check, a
 phonon check, a substrate stage and one eval set with baselines, all registered before running.
-Seven language model runs (Claude Opus 5.5: arms A, B and B2 on the public XRD set, arm B on the held-out set and on a 60-item two-phase extension set; Claude Sonnet 5.5 and Haiku 5.5, arm B, on the public set). Opus arm B passed the registered qualification gate; Sonnet and Haiku did not displace it. No material has been made. 68 registered predictions resolved: 35 held, 29 failed, 4 could not be read. Every failure is logged with its direction in
+Seven language model runs (Claude Opus 5.5: arms A, B and B2 on the public XRD set, arm B on the held-out set and on a 60-item two-phase extension set; Claude Sonnet 5.5 and Haiku 5.5, arm B, on the public set). Opus arm B passed the registered qualification gate; Sonnet and Haiku did not displace it. No material has been made. 68 registered predictions: 33 held, 30 failed, 4 could not be read, and P47 was amended before it was run (P56-P59 replaced it). Every failure is logged with its direction in
 [docs/registration.md](docs/registration.md). A one-page view for program reviews: [docs/overview.md](docs/overview.md).**
 
 **Deliverable:** [results/funnel/v0.3_gradeA.md](results/funnel/v0.3_gradeA.md), 20 oxides with a
@@ -145,8 +145,10 @@ rules alike, so the two-phase QC gate cannot rest on either yet.
 Arm B2 added a `fit_and_residual` tool meant to expose the minor phase. Registered prediction:
 T3 to 60-80 %. Result: the model called the residual tool on every item, iterated it (median 9
 calls, 1,013 residual calls against 36 simulations), 40 items hit the 12-call limit inside a
-tool turn and the runner closed them without a final answer, and on the items it did answer the
-minor phase was found less often than in arm B (4 of 28 against 16 of 28). Two harness lessons,
+tool turn and the runner closed them without a final answer. Counted over every two-phase item with
+a minor phase of 0.15 weight or more, silence included, it found the minor phase in 4 of 28 against
+16 of 28 for arm B; on the 11 of those it did answer, both arms found 4, so the loss is in the
+silences, and the residual tool added nothing where it did answer. Two harness lessons,
 registered for the next arm rather than patched into this one: a tool-call limit must end with
 one final turn without tools, and a tool that returns a 1,400-point array invites iteration.
 The gate stays on arm B.
